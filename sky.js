@@ -420,5 +420,6 @@
   measure();
   follow();
   root.setInterval(follow, 60000);
+  root.setTimeout(function () { html.classList.add("settled"); }, 500);
   run();
 })(typeof window !== "undefined" ? window : this);
