@@ -36,9 +36,9 @@
     <p class="where">Scotiabank, Toronto</p>
     <ul>
       <li>Built a full-stack onboarding platform for new engineers in Next.js and FastAPI, with separate portals for new hires, managers and the contributors who extend its knowledge base.</li>
-      <li>Developed a retrieval-augmented agent in Python and LangChain that answers questions from internal documentation. It enforces role-based access at the retrieval step, so answers draw only on documents the person may see.</li>
+      <li>Developed a retrieval-augmented agent in Python and LangChain designed to answer new hires’ questions from internal documentation. It enforces role-based access at the retrieval step, so answers draw only on documents the person may see.</li>
       <li>Turned business requirements into a design document, and pitched the design and the business case to executives.</li>
-      <li>Shipped in two-week sprints with unit tests, review on every pull request and a demo to directors each sprint.</li>
+      <li>Developed the platform in two-week sprints with unit tests, review on every pull request and a demo to directors each sprint.</li>
     </ul>
   </article>
 
@@ -49,7 +49,7 @@
     <ul>
       <li>Built a visualization engine for Spectabular, a Z3-based library of tabular specifications, and proved in Lean that what it renders matches the specification’s state transitions. The proof is private while the paper is written.</li>
       <li>Made specifications executable by fixing the current state and event as Z3 constraints and solving for the next state, so a model can be animated without writing a separate simulator.</li>
-      <li>Specified an elevator controller with 10 events and 9 state variables, and used Z3 to prove that every event preserves its safety invariants.</li>
+      <li>Specified an elevator controller with 10 events and 9 state variables, and used Z3 to prove that every event preserves its safety invariant.</li>
       <li>Wrote a tree-diff algorithm that compares two rendered SVG frames and derives the animation between them, replacing hand-written transition rules for each element.</li>
     </ul>
   </article>
@@ -80,7 +80,7 @@
     <ul>
       <li>Shipped back-end features in Haskell on a production coding-education platform used by 10,000+ students worldwide.</li>
       <li>Owned the platform’s Nix and NixOS infrastructure, from development environments to server configuration and deployment.</li>
-      <li>Diagnosed failures at every layer below the application code: dependencies, builds, the database and deployment.</li>
+      <li>Diagnosed failures that began outside the application code, in dependencies, builds, the database or deployment.</li>
     </ul>
   </article>
 </section>
@@ -116,7 +116,7 @@
     <p class="where">Arabic grammar analysis app. TypeScript, React, Hono, PostgreSQL. <a href="https://tarkeeb.nasirk.ca/">Visit</a> <a href="https://github.com/stdcout1/tarkeebtool">Code</a></p>
     <ul>
       <li>Built a full-stack web app, with Android and iOS builds, in which students label a sentence’s grammar and connect its parts into a diagram, and the app writes out the full analysis.</li>
-      <li>Modelled every edit as one of 30 invertible operations, so undo and redo replay exactly, and checked this with randomized tests of up to 1,350 edits.</li>
+      <li>Modelled every edit as one of 30 invertible operations, so undo and redo replay exactly, and checked 12 of them with randomized tests of up to 1,350 edits.</li>
       <li>Rewrote a regular expression that hung for more than 5 minutes on a crafted query as a linear-time automaton that answers it in about 1 ms.</li>
     </ul>
   </article>
@@ -126,8 +126,8 @@
     <h3>Drug Master Mind</h3>
     <p class="where">Cited pharmacology reports from local models. Python, LlamaIndex, Qdrant, Ollama. <a href="https://github.com/stdcout1/drug-master-mind">Code</a></p>
     <ul>
-      <li>Built a retrieval-augmented pipeline that runs entirely on local models and turns 854 documents into 168,069 searchable facts and 192 cited reports.</li>
-      <li>Wrote a verifier that uses no model: it checks each claim’s quotation, wording and numbers against the source, and refused 3,157 proposed entries, each with a recorded reason.</li>
+      <li>Built a retrieval-augmented pipeline that runs entirely on local models and turns 854 documents into 168,069 searchable facts and 192 cited draft reports.</li>
+      <li>Wrote a verifier that uses no model: it checks each item’s quotation, wording and numbers against the source, and refused 3,157 metadata entries, each with a recorded reason.</li>
       <li>Profiled vector search, found that 93% of each call was client overhead, and replaced it with a NumPy scan that cut 534 queries from 270 s to 22 s.</li>
     </ul>
   </article>
