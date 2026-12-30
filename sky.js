@@ -90,7 +90,7 @@
       0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
   }
 
-  function toRgb(lab) {
+  function exact(lab) { // red, green and blue from 0 to 255, not yet rounded
     var l = Math.pow(lab[0] + 0.3963377774 * lab[1] + 0.2158037573 * lab[2], 3);
     var m = Math.pow(lab[0] - 0.1055613458 * lab[1] - 0.0638541728 * lab[2], 3);
     var s = Math.pow(lab[0] - 0.0894841775 * lab[1] - 1.291485548 * lab[2], 3);
@@ -98,9 +98,11 @@
       -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
       -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s].map(function (v) {
       v = Math.min(1, Math.max(0, v));
-      return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055));
+      return 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
     });
   }
+
+  function toRgb(lab) { return exact(lab).map(Math.round); }
 
   function css(lab) { return "rgb(" + toRgb(lab).join(",") + ")"; }
 
@@ -208,16 +210,18 @@
     for (var c = 0; c < cols; c++) lift[c] = bend * Math.sin((c + 0.5) * w / cols * f * 1.3 - shape.turn + t * 0.04);
     for (var j = 0; j < rows; j++) {
       var y = (j + 0.5) * h / rows, k = y / h, side = bend * Math.sin(y * f + shape.turn + t * 0.05);
-      var sky = k < 0.5 ? mix(look.sky[0], look.sky[1], k * 2) : mix(look.sky[1], look.sky[2], k * 2 - 1);
-      var blob = mix(look.blob[0], look.blob[1], k);
+      var back = k < 0.5 ? mix(look.sky[0], look.sky[1], k * 2) : mix(look.sky[1], look.sky[2], k * 2 - 1);
+      var sky = exact(back), blob = exact(mix(back, mix(look.blob[0], look.blob[1], k), look.show));
       for (var i = 0; i < cols; i++, at += 4) {
         var x = (i + 0.5) * w / cols + side, total = 0;
         for (var n = 0; n < list.length; n++) {
           var b = list[n], dx = x - b.x, dy = y + lift[i] - b.y;
           total += b.power * Math.exp(-(dx * dx + dy * dy) / (2 * b.s * b.s));
         }
-        var rgb = toRgb(mix(sky, blob, look.show * (1 - Math.exp(-1.2 * total))));
-        data[at] = rgb[0]; data[at + 1] = rgb[1]; data[at + 2] = rgb[2];
+        var a = 1 - Math.exp(-1.2 * total);
+        data[at] = sky[0] + (blob[0] - sky[0]) * a; // the array rounds these itself
+        data[at + 1] = sky[1] + (blob[1] - sky[1]) * a;
+        data[at + 2] = sky[2] + (blob[2] - sky[2]) * a;
         data[at + 3] = 255;
       }
     }
@@ -287,7 +291,7 @@
   function measure() {
     w = canvas.clientWidth; h = canvas.clientHeight;
     if (!w || !h) return;
-    var cell = Math.sqrt(w * h) / 64;
+    var cell = Math.sqrt(w * h) / 144;
     canvas.width = Math.ceil(w / cell); canvas.height = Math.ceil(h / cell);
     picture = pen.createImageData(canvas.width, canvas.height);
     if (look) paint();
