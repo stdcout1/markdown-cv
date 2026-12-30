@@ -198,21 +198,24 @@
     return out;
   }
 
+  var PAD = 3; // grid cells kept outside each side of the page, so that outlines close out of sight
+
   // Total influence at every grid point.
-  function sample(list, look, turn, w, h, t, cell, extra) {
-    var cols = Math.ceil(w / cell) + 3, rows = Math.ceil(h / cell) + 3;
+  function sample(list, look, turn, w, h, t, cell) {
+    var cols = Math.ceil(w / cell) + 2 * PAD + 1, rows = Math.ceil(h / cell) + 2 * PAD + 1;
     var values = new Float32Array(cols * rows);
     var unit = Math.sqrt(w * h), bend = look.bend * unit, f = 4 / unit;
-    if (extra && extra.power > 0.02) list = list.concat([{ x: extra.x, y: extra.y, s: 0.045 * unit, power: extra.power }]);
+    var lift = new Float32Array(cols); // the warp of each column, the same for every ball
+    for (var c = 0; c < cols; c++) lift[c] = bend * Math.sin((c - PAD) * cell * f * 1.3 - turn + t * 0.04);
     list.forEach(function (b) {
       var reach = 3.2 * b.s + bend, k = 1 / (2 * b.s * b.s);
-      var i0 = Math.max(0, Math.floor((b.x - reach) / cell) + 1), i1 = Math.min(cols - 1, Math.ceil((b.x + reach) / cell) + 1);
-      var j0 = Math.max(0, Math.floor((b.y - reach) / cell) + 1), j1 = Math.min(rows - 1, Math.ceil((b.y + reach) / cell) + 1);
+      var i0 = Math.max(0, Math.floor((b.x - reach) / cell) + PAD), i1 = Math.min(cols - 1, Math.ceil((b.x + reach) / cell) + PAD);
+      var j0 = Math.max(0, Math.floor((b.y - reach) / cell) + PAD), j1 = Math.min(rows - 1, Math.ceil((b.y + reach) / cell) + PAD);
       for (var j = j0; j <= j1; j++) {
-        var gy = (j - 1) * cell, side = bend * Math.sin(gy * f + turn + t * 0.05);
+        var gy = (j - PAD) * cell, side = bend * Math.sin(gy * f + turn + t * 0.05);
         for (var i = i0; i <= i1; i++) {
-          var gx = (i - 1) * cell;
-          var dx = gx + side - b.x, dy = gy + bend * Math.sin(gx * f * 1.3 - turn + t * 0.04) - b.y;
+          var gx = (i - PAD) * cell;
+          var dx = gx + side - b.x, dy = gy + lift[i] - b.y;
           values[j * cols + i] += b.power * Math.exp(-(dx * dx + dy * dy) * k);
         }
       }
@@ -220,19 +223,36 @@
     return { values: values, cols: cols, rows: rows, cell: cell };
   }
 
+  // Even out the points of an outline, since the grid leaves some of them bunched together.
+  function soften(loop, cell) {
+    var kept = [];
+    loop.forEach(function (p) {
+      var q = kept[kept.length - 1];
+      if (q && Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.55 * cell) kept[kept.length - 1] = mix(q, p, 0.5);
+      else kept.push(p);
+    });
+    var n = kept.length;
+    if (n > 4 && Math.hypot(kept[0][0] - kept[n - 1][0], kept[0][1] - kept[n - 1][1]) < 0.55 * cell) kept[0] = mix(kept[0], kept.pop(), 0.5);
+    return kept.map(function (p, i) {
+      return mix(p, mix(kept[(i + kept.length - 1) % kept.length], kept[(i + 1) % kept.length], 0.5), 0.5);
+    });
+  }
+
   // Trace where the grid crosses a level, as an SVG path.
   function outline(grid, level) {
     var cols = grid.cols, rows = grid.rows, cell = grid.cell, v = Float32Array.from(grid.values);
-    // A low rim just outside the page closes every outline.
+    // A low rim outside the page closes every outline.
     for (var c = 0; c < cols; c++) v[c] = v[(rows - 1) * cols + c] = -9;
     for (var r = 0; r < rows; r++) v[r * cols] = v[r * cols + cols - 1] = -9;
     var next = new Map(), points = new Map();
 
     function cross(a, b, id) { // where the edge from a to b meets the level
       if (!points.has(id)) {
-        var k = (level - v[a]) / (v[b] - v[a]);
-        points.set(id, [(mix(a % cols, b % cols, k) - 1) * cell,
-          (mix((a / cols) | 0, (b / cols) | 0, k) - 1) * cell]);
+        // The influence falls off like a bell curve, so its logarithm is what is close to straight.
+        var la = Math.log(Math.max(v[a], 1e-4)), lb = Math.log(Math.max(v[b], 1e-4));
+        var k = (Math.log(level) - la) / (lb - la);
+        points.set(id, [(mix(a % cols, b % cols, k) - PAD) * cell,
+          (mix((a / cols) | 0, (b / cols) | 0, k) - PAD) * cell]);
       }
       return id;
     }
@@ -273,6 +293,7 @@
         next.delete(at);
         at = to;
       } while (at !== start && at !== undefined);
+      loop = soften(loop, cell);
       if (loop.length < 4) continue;
       // Curve through the midpoints, so that the grid never shows.
       var last = loop[loop.length - 1], p = loop[0];
@@ -298,21 +319,19 @@
   var doc = root.document, html = doc.documentElement;
   var canvas = doc.getElementById("sky"), pen = canvas.getContext("2d");
   var glow = doc.createElement("canvas"), glowPen = glow.getContext("2d");
-  var pause = doc.getElementById("pause"), clockText = doc.getElementById("clock");
   var bar = doc.querySelector('meta[name="theme-color"]');
   var still = root.matchMedia("(prefers-reduced-motion: reduce)");
 
-  var w = 0, h = 0, scale = 1, time = 0, last = 0, frame = 0, paused = false;
-  var look, fromLook, lookK = 1, shape, fromShape, shapeK = 1;
+  var w = 0, h = 0, scale = 1, time = 0, last = 0, frame = 0;
+  var look, fromLook, lookK = 1;
+  var shape = scatter(Math.floor(Math.random() * 4294967296)); // a new arrangement on every visit
   var fixed = null; // a set moment instead of the present, for trying the page out
-  var pointer = { x: 0, y: 0, tx: 0, ty: 0, power: 0, goal: 0 };
 
   function paint() {
     if (!w || !h) return;
     var now = lookK < 1 ? mix(fromLook, look, ease(lookK)) : look;
-    var set = shapeK < 1 ? mix(fromShape, shape, ease(shapeK)) : shape;
-    var cell = Math.max(6, Math.sqrt(w * h) / 95);
-    var grid = sample(balls(now, set, w, h, time), now, set.turn, w, h, time, cell, pointer);
+    var cell = Math.max(5, Math.sqrt(w * h) / 150);
+    var grid = sample(balls(now, shape, w, h, time), now, shape.turn, w, h, time, cell);
 
     pen.setTransform(scale, 0, 0, scale, 0, 0);
     var sky = pen.createLinearGradient(0, 0, 0, h);
@@ -329,7 +348,7 @@
     if (glow.width !== grid.cols || glow.height !== grid.rows) { glow.width = grid.cols; glow.height = grid.rows; }
     var image = glowPen.createImageData(grid.cols, grid.rows), at = 0;
     for (var j = 0; j < grid.rows; j++) {
-      var rgb = toRgb(mix(now.blob[0], now.blob[1], j / grid.rows));
+      var rgb = toRgb(mix(now.blob[0], now.blob[1], Math.max(0, Math.min(1, (j - PAD) * cell / h))));
       for (var i = 0; i < grid.cols; i++, at++) {
         var a = Math.min(1, Math.max(0, (grid.values[at] - 0.08) / 0.42));
         image.data[at * 4] = rgb[0]; image.data[at * 4 + 1] = rgb[1]; image.data[at * 4 + 2] = rgb[2];
@@ -339,7 +358,7 @@
     glowPen.putImageData(image, 0, 0);
     pen.imageSmoothingEnabled = true;
     pen.imageSmoothingQuality = "high";
-    pen.drawImage(glow, -1.5 * cell, -1.5 * cell, grid.cols * cell, grid.rows * cell);
+    pen.drawImage(glow, -(PAD + 0.5) * cell, -(PAD + 0.5) * cell, grid.cols * cell, grid.rows * cell);
 
     pen.fillStyle = ink;
     pen.fill(new root.Path2D(outline(grid, 0.5)));
@@ -348,9 +367,7 @@
   // Read the time, then move to the look that belongs to it.
   function follow() {
     var date = fixed || new Date(), fresh = lookAt(date);
-    clockText.textContent = date.toLocaleTimeString("en-CA", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" })
-      .replace("a.m.", "AM").replace("p.m.", "PM");
-    if (look && !still.matches && !paused) {
+    if (look && !still.matches) {
       fromLook = lookK < 1 ? mix(fromLook, look, ease(lookK)) : look;
       lookK = 0;
     } else {
@@ -362,17 +379,6 @@
     paint();
   }
 
-  function reshape() {
-    var fresh = scatter(Math.floor(Math.random() * 4294967296));
-    if (shape && !still.matches && !paused) {
-      fromShape = shapeK < 1 ? mix(fromShape, shape, ease(shapeK)) : shape;
-      shapeK = 0;
-    } else {
-      shapeK = 1;
-    }
-    shape = fresh;
-  }
-
   function tick(now) {
     frame = root.requestAnimationFrame(tick);
     var gap = now - last;
@@ -381,19 +387,13 @@
     var dt = Math.min(gap, 100) / 1000;
     time += dt * look.speed;
     lookK = Math.min(1, lookK + dt / 1.2);
-    shapeK = Math.min(1, shapeK + dt / 1.8);
-    pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 3);
-    pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 3);
-    pointer.power += (pointer.goal - pointer.power) * Math.min(1, dt * 2);
     paint();
   }
 
   function run() {
     root.cancelAnimationFrame(frame);
-    pause.hidden = still.matches;
-    pause.textContent = paused ? "Play" : "Pause";
-    if (still.matches || paused) {
-      lookK = shapeK = 1;
+    if (still.matches) {
+      lookK = 1;
       paint();
     } else {
       last = root.performance.now();
@@ -408,29 +408,17 @@
     if (look) paint();
   }
 
-  doc.getElementById("again").addEventListener("click", function () { reshape(); paint(); });
-  doc.getElementById("save").addEventListener("click", function () { root.print(); });
-  pause.addEventListener("click", function () { paused = !paused; run(); });
   still.addEventListener("change", run);
   root.addEventListener("resize", measure);
   doc.addEventListener("visibilitychange", function () { if (!doc.hidden) follow(); });
-  root.addEventListener("pointermove", function (e) {
-    if (e.pointerType !== "mouse") return;
-    pointer.tx = e.clientX; pointer.ty = e.clientY;
-    if (pointer.power < 0.02) { pointer.x = pointer.tx; pointer.y = pointer.ty; }
-    pointer.goal = 0.85;
-  });
-  html.addEventListener("mouseleave", function () { pointer.goal = 0; });
 
   // To try a moment, add it to the address, such as ?at=2027-06-21T21:30-04:00
   var asked = new Date((new URLSearchParams(root.location.search).get("at") || "").replace(" ", "+"));
   if (!isNaN(asked)) fixed = asked;
   root.setSkyTime = function (date) { fixed = date; follow(); };
 
-  reshape();
   measure();
   follow();
-  html.classList.add("js");
   root.setInterval(follow, 60000);
   run();
 })(typeof window !== "undefined" ? window : this);
