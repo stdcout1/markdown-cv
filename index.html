@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nasir Khimani, CV</title>
+  <meta name="description" content="CV of Nasir Khimani, computer science co-op student at McMaster University.">
+  <meta name="theme-color" content="#dfe3fa">
+  <link rel="preload" href="fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header>
+  <h1>Nasir <span>Khimani</span></h1>
+  <p class="who">Computer science co-op student at McMaster University. Toronto, Ontario.</p>
+  <p class="links">
+    <a href="mailto:nasir@nasirk.ca">nasir@nasirk.ca</a>
+    <a href="https://github.com/stdcout1" data-print="github.com/stdcout1">GitHub</a>
+    <a href="https://www.linkedin.com/in/nasirkhimani/" data-print="linkedin.com/in/nasirkhimani">LinkedIn</a>
+    <a href="https://blog.nasirk.ca/" data-print="blog.nasirk.ca">Blog</a>
+  </p>
+</header>
+
+<main>
+
+<section aria-labelledby="experience">
+  <h2 id="experience">Experience</h2>
+
+  <article>
+    <p class="when">Sep 2026 to Dec 2026</p>
+    <h3>Software Engineer (Co-op)</h3>
+    <p class="where">Scotiabank, Toronto</p>
+    <ul>
+      <li>Built a full-stack onboarding platform for new engineers in Next.js and FastAPI, with separate portals for new hires, managers and the contributors who extend its knowledge base.</li>
+      <li>Developed a retrieval-augmented agent in Python and LangChain that answers questions from internal documentation. It enforces role-based access at the retrieval step, so answers draw only on documents the person may see.</li>
+      <li>Turned business requirements into a design document, and pitched the design and the business case to executives.</li>
+      <li>Shipped in two-week sprints with unit tests, review on every pull request and a demo to directors each sprint.</li>
+    </ul>
+  </article>
+
+  <article>
+    <p class="when">May 2026 to Aug 2026</p>
+    <h3>Undergraduate Researcher, Formal Methods</h3>
+    <p class="where">McMaster University, supervised by Dr. Emil Sekerinski. <a href="https://github.com/stdcout1/animation-spectabular">Code</a></p>
+    <ul>
+      <li>Built a visualization engine for Spectabular, a Z3-based library of tabular specifications, and proved in Lean that what it renders matches the specification’s state transitions. The proof is private while the paper is written.</li>
+      <li>Made specifications executable by fixing the current state and event as Z3 constraints and solving for the next state, so a model can be animated without writing a separate simulator.</li>
+      <li>Specified an elevator controller with 10 events and 9 state variables, and used Z3 to prove that every event preserves its safety invariants.</li>
+      <li>Wrote a tree-diff algorithm that compares two rendered SVG frames and derives the animation between them, replacing hand-written transition rules for each element.</li>
+    </ul>
+  </article>
+
+  <article>
+    <p class="when">Jan 2027 to Apr 2027 <span class="soon">Upcoming</span></p>
+    <h3>Lead Teaching Assistant, Compilers</h3>
+    <p class="where">McMaster University, course 3TB3</p>
+    <ul>
+      <li>Selected to lead the teaching team for a course of about 300 students.</li>
+    </ul>
+  </article>
+
+  <article>
+    <p class="when">Sep 2025 to Apr 2026</p>
+    <h3>Teaching Assistant</h3>
+    <p class="where">McMaster University. Logical Reasoning (2LC3), Sep to Dec 2025. Concurrent Systems (2SD3), Jan to Apr 2026.</p>
+    <ul>
+      <li>Taught tutorials for groups of 40+ students on proofs, invariants, synchronization and concurrency primitives.</li>
+      <li>Reviewed students’ concurrent programs for safety, liveness and correctness, pointing out deadlocks and data races.</li>
+    </ul>
+  </article>
+
+  <article>
+    <p class="when">Sep 2025 to Apr 2026</p>
+    <h3>Infrastructure and Full-Stack Developer (volunteer)</h3>
+    <p class="where"><a href="https://stabl.rocks">stabl.rocks</a>, McMaster Start Coding (non-profit)</p>
+    <ul>
+      <li>Shipped back-end features in Haskell on a production coding-education platform used by 10,000+ students worldwide.</li>
+      <li>Owned the platform’s Nix and NixOS infrastructure, from development environments to server configuration and deployment.</li>
+      <li>Diagnosed failures at every layer below the application code: dependencies, builds, the database and deployment.</li>
+    </ul>
+  </article>
+</section>
+
+<section aria-labelledby="projects">
+  <h2 id="projects">Projects</h2>
+
+  <article>
+    <p class="when">Dec 2026</p>
+    <h3>Orbeat</h3>
+    <p class="where">Multiplayer rhythm racing game. Godot, Python, WebSockets, SQLite. <a href="https://orbeat.nasirk.ca/">Play</a> <a href="https://github.com/stdcout1/orbeat">Code</a></p>
+    <ul>
+      <li>Built and launched the game for the browser, Windows and Linux, with private rooms for 2 to 16 players, public matchmaking and a shared song library.</li>
+      <li>Synchronized race starts by probing each connection five times, keeping the clock offset from the fastest reply and scheduling the start around the slowest client.</li>
+      <li>Wrote a streaming ZIP validator for player uploads that stops zip bombs, rejects overlapping entries and unexpected paths, and verifies every checksum.</li>
+    </ul>
+  </article>
+
+  <article>
+    <p class="when">Dec 2026</p>
+    <h3>m2m</h3>
+    <p class="where">Turns an MP3 into rhythm-game charts. Python, NumPy, SciPy, LightGBM. <a href="https://github.com/stdcout1/m2m">Code</a></p>
+    <ul>
+      <li>Built an audio pipeline that separates instruments, tracks the beat, transcribes notes and picks which ones to play at four difficulty levels.</li>
+      <li>Replaced hand-written selection rules with a small learned ranker, raising average agreement with human-made charts from 0.72 to 0.80 (F1 within 20 ms) on 195 unseen excerpts.</li>
+      <li>Traced a misleading error statistic to a library that paired events arbitrarily and wrote an exact matcher, correcting the baseline’s 99th-percentile timing error from 25.4 ms to 7.3 ms.</li>
+    </ul>
+  </article>
+
+  <article>
+    <p class="when">Nov 2026 to present</p>
+    <h3>Tarkeeb</h3>
+    <p class="where">Arabic grammar analysis app. TypeScript, React, Hono, PostgreSQL. <a href="https://tarkeeb.nasirk.ca/">Visit</a> <a href="https://github.com/stdcout1/tarkeebtool">Code</a></p>
+    <ul>
+      <li>Built a full-stack web app, with Android and iOS builds, in which students label a sentence’s grammar and connect its parts into a diagram, and the app writes out the full analysis.</li>
+      <li>Modelled every edit as one of 30 invertible operations, so undo and redo replay exactly, and checked this with randomized tests of up to 1,350 edits.</li>
+      <li>Rewrote a regular expression that hung for more than 5 minutes on a crafted query as a linear-time automaton that answers it in about 1 ms.</li>
+    </ul>
+  </article>
+
+  <article>
+    <p class="when">Aug 2026 to Dec 2026</p>
+    <h3>Drug Master Mind</h3>
+    <p class="where">Cited pharmacology reports from local models. Python, LlamaIndex, Qdrant, Ollama. <a href="https://github.com/stdcout1/drug-master-mind">Code</a></p>
+    <ul>
+      <li>Built a retrieval-augmented pipeline that runs entirely on local models and turns 854 documents into 168,069 searchable facts and 192 cited reports.</li>
+      <li>Wrote a verifier that uses no model: it checks each claim’s quotation, wording and numbers against the source, and refused 3,157 proposed entries, each with a recorded reason.</li>
+      <li>Profiled vector search, found that 93% of each call was client overhead, and replaced it with a NumPy scan that cut 534 queries from 270 s to 22 s.</li>
+    </ul>
+  </article>
+
+  <article>
+    <p class="when">Apr 2025 to present</p>
+    <h3>Self-hosted NixOS server</h3>
+    <p class="where">Nix flakes, deploy-rs, Nginx, PostgreSQL, GitHub Actions. <a href="https://github.com/stdcout1/server">Code</a></p>
+    <ul>
+      <li>Operate a production server defined entirely as code, from disk layout to TLS certificates, that hosts Tarkeeb, Orbeat, QMovie and easyshort.</li>
+      <li>Built a delivery pipeline in which a change to an app pins its new version, builds the whole system in CI and activates it over SSH.</li>
+    </ul>
+  </article>
+
+  <article class="more">
+    <p class="when">2024 to 2026</p>
+    <h3>Smaller projects</h3>
+    <dl>
+      <div><dt><a href="https://github.com/BillMcPhil/InfernoWatch">InfernoWatch</a></dt><dd>Estimates burned area from satellite images of an address. Hackathon team of four. Trained the neural network and cut 25 model calls per request to one. TensorFlow, Flask, React.</dd></div>
+      <div><dt><a href="https://github.com/stdcout1/adthand">Adthand</a></dt><dd>Linux daemon and command-line client for daily prayer times, with a typed protocol over a Unix socket. Rust, Tokio.</dd></div>
+      <div><dt><a href="https://github.com/stdcout1/easyshort">easyshort</a></dt><dd>Link shortener whose short links work on static hosting with no server-side routing. Elm, Rust.</dd></div>
+      <div><dt><a href="https://github.com/stdcout1/qmovie">QMovie</a></dt><dd>Movie and TV app with accounts, saved lists and a custom video player that resumes where you stopped. Next.js, PostgreSQL.</dd></div>
+      <div><dt><a href="https://github.com/stdcout1/cs1crp">cs1crp</a></dt><dd>Reader for an undocumented game file format, reverse-engineered and published with a field-level specification. Python, C#.</dd></div>
+      <div><dt><a href="https://github.com/stdcout1/sarrif">sarrif</a></dt><dd>Keyboard-driven drill for past-tense Arabic verbs that picks wrong answers by grammatical closeness. Next.js.</dd></div>
+    </dl>
+  </article>
+</section>
+
+<section aria-labelledby="open-source">
+  <h2 id="open-source">Open source</h2>
+  <article class="more">
+    <dl>
+      <div><dt><a href="https://github.com/stdcout1/feynman">Feynman</a> (own fork)</dt><dd>Added a ranking engine to an open-source research assistant that picks the most relevant of 153 scientific guides with no network or model call. TypeScript.</dd></div>
+      <div><dt><a href="https://github.com/CSchank/finsm">finsm</a></dt><dd>Added a keyboard shortcut for drawing transitions to McMaster’s finite-state-machine teaching tool, merged upstream. Elm.</dd></div>
+      <div><dt><a href="https://github.com/stdcout1/tokio-walltime">tokio-walltime</a> (own fork)</dt><dd>Removed undefined behaviour from the crate’s unsafe timer code without changing its API. Rust.</dd></div>
+    </dl>
+  </article>
+</section>
+
+<section aria-labelledby="education">
+  <h2 id="education">Education</h2>
+  <article>
+    <p class="when">Expected Apr 2028</p>
+    <h3>B.A.Sc. Computer Science (Honours Co-op)</h3>
+    <p class="where">McMaster University, Hamilton</p>
+    <ul>
+      <li>GPA 3.9 out of 4.0. Deans’ Honour List, 2023 and 2025.</li>
+    </ul>
+  </article>
+</section>
+
+<section aria-labelledby="skills">
+  <h2 id="skills">Skills</h2>
+  <article class="more skills">
+    <dl>
+      <div><dt>Languages</dt><dd>Python, TypeScript, JavaScript, Haskell, Rust, Elm, C#, SQL, Nix, Lean, GDScript, Bash, C, <span class="keep">C++</span></dd></div>
+      <div><dt>Back end and data</dt><dd>FastAPI, Flask, Hono, Node.js, Axum, IHP, Tokio, REST APIs, WebSockets, PostgreSQL, SQLite, Drizzle, Prisma, Alembic</dd></div>
+      <div><dt>Front end</dt><dd>React, Next.js, Tailwind CSS, Vite, SVG animation, Figma</dd></div>
+      <div><dt>AI and ML</dt><dd>Retrieval-augmented generation, LangChain, LlamaIndex, Ollama, Qdrant, LightGBM, TensorFlow and Keras, NumPy, SciPy</dd></div>
+      <div><dt>Formal methods</dt><dd>Z3 and SMT solving, Lean, tabular specification, invariant verification</dd></div>
+      <div><dt>Infrastructure</dt><dd>Linux, NixOS, Git, GitHub Actions, Nginx, systemd, deploy-rs, Playwright, Vitest, pytest</dd></div>
+    </dl>
+  </article>
+</section>
+
+</main>
+
+<footer>
+  <p class="time">It’s <span id="clock"></span> in Toronto, and the background follows the sun there.</p>
+  <p class="controls">
+    <button type="button" id="again">New shapes</button>
+    <button type="button" id="pause">Pause</button>
+    <button type="button" id="save">Print or save PDF</button>
+  </p>
+</footer>
+
+<script src="sky.js"></script>
+</body>
+</html>
