@@ -4,15 +4,16 @@
  * 1. Work out where the sun is in Toronto right now, from the date alone, so
  *    the visitor's own time zone never matters.
  * 2. Mix colours and shapes from a few hand-set moments of the day.
- * 3. Add up soft balls on a grid and trace the line where the total crosses
- *    one level (marching squares). Balls that come close flow together.
+ * 3. Add up soft balls and let the total tint the sky a little. Nothing back
+ *    there has an edge, so the eye has nothing to hold on to while the text
+ *    scrolls past.
  */
 (function (root) {
   "use strict";
 
   var RAD = Math.PI / 180;
   var LATITUDE = 43.6532, LONGITUDE = -79.3832;
-  var DROPS = 26;
+  var DROPS = 10;
 
   // ---- Where the sun is ----
 
@@ -41,32 +42,33 @@
 
   // ---- What each moment looks like ----
 
-  // sky: top, middle, bottom. blob: top, bottom. sun: size of the biggest
-  // blob. moon: strength of the night one. drops: how many small ones, scaled
-  // by size. cling: how far they gather around the sun. bend: how much every
-  // outline wobbles. Text is dark while the sun is up and light after it sets,
-  // so no sky or blob colour falls in between.
+  // sky: top, middle, bottom. blob: top, bottom. show: how far the middle of a
+  // blob gets from the sky's colour to its own. sun: size of the biggest blob.
+  // moon: strength of the night one. drops: how many small ones, scaled by size.
+  // cling: how far they gather around the sun. bend: how much the shapes wobble.
+  // Text is dark while the sun is up and light after it sets, so no sky or blob
+  // colour falls in between.
   var LOOKS = {
-    sunrise: { sky: ["#dfe3fa", "#f7dff0", "#ffe0cf"], blob: ["#ffd0a8", "#ff9c86"], glow: 0.4,
-      sun: 0.23, moon: 0, drops: 6, size: 1.5, cling: 0.45, bend: 0.045, speed: 0.8 },
-    morning: { sky: ["#cfe2fb", "#e6ecfb", "#fdeede"], blob: ["#ffe08a", "#ffbe72"], glow: 0.45,
-      sun: 0.215, moon: 0, drops: 6, size: 1.35, cling: 0.3, bend: 0.035, speed: 0.9 },
-    noon: { sky: ["#b9dcfb", "#d4eafd", "#eef8ff"], blob: ["#ffe76a", "#ffd23a"], glow: 0.5,
-      sun: 0.195, moon: 0, drops: 5, size: 1.25, cling: 0.15, bend: 0.035, speed: 1 },
-    golden: { sky: ["#c9dcf8", "#f3e4ea", "#ffe3bd"], blob: ["#ffd76a", "#ffac52"], glow: 0.5,
-      sun: 0.23, moon: 0, drops: 8, size: 1.5, cling: 0.45, bend: 0.055, speed: 0.9 },
-    sunset: { sky: ["#dcd3f5", "#fbd5dc", "#ffd3b0"], blob: ["#ffbd7a", "#ff9468"], glow: 0.5,
-      sun: 0.245, moon: 0, drops: 11, size: 1.7, cling: 0.6, bend: 0.075, speed: 0.8 },
-    dusk: { sky: ["#2a1540", "#5a1f4e", "#7b2a45"], blob: ["#8f2f3d", "#ad481d"], glow: 0.4,
-      sun: 0.245, moon: 0, drops: 12, size: 1.8, cling: 0.6, bend: 0.08, speed: 0.7 },
-    blue: { sky: ["#111338", "#2a1c52", "#4d2350"], blob: ["#5b3a7d", "#7a2f5c"], glow: 0.38,
-      sun: 0.17, moon: 0.45, drops: 20, size: 1.35, cling: 0.3, bend: 0.05, speed: 0.6 },
-    night: { sky: ["#080d1d", "#0d1733", "#13224a"], blob: ["#3f528f", "#22366e"], glow: 0.35,
-      sun: 0.1, moon: 1.25, drops: 26, size: 1, cling: 0, bend: 0.022, speed: 0.5 },
-    first: { sky: ["#0d1838", "#26265c", "#54305f"], blob: ["#4f4a8c", "#803c62"], glow: 0.38,
-      sun: 0.17, moon: 0.45, drops: 17, size: 1.25, cling: 0.25, bend: 0.045, speed: 0.6 },
-    dawn: { sky: ["#232450", "#54305f", "#863f56"], blob: ["#93485f", "#a94c3c"], glow: 0.4,
-      sun: 0.225, moon: 0, drops: 9, size: 1.5, cling: 0.45, bend: 0.055, speed: 0.7 }
+    sunrise: { sky: ["#dfe3fa", "#f7dff0", "#ffe0cf"], blob: ["#ffd0a8", "#ff9c86"], show: 0.6,
+      sun: 0.23, moon: 0, drops: 4, size: 1.5, cling: 0.45, bend: 0.045, speed: 0.8 },
+    morning: { sky: ["#cfe2fb", "#e6ecfb", "#fdeede"], blob: ["#ffecca", "#ffd5a6"], show: 0.75,
+      sun: 0.215, moon: 0, drops: 4, size: 1.35, cling: 0.3, bend: 0.035, speed: 0.9 },
+    noon: { sky: ["#b9dcfb", "#d4eafd", "#eef8ff"], blob: ["#fff0cc", "#ffe6ab"], show: 0.8,
+      sun: 0.195, moon: 0, drops: 3, size: 1.25, cling: 0.15, bend: 0.035, speed: 1 },
+    golden: { sky: ["#c9dcf8", "#f3e4ea", "#ffe3bd"], blob: ["#ffdfa8", "#ffbd7c"], show: 0.65,
+      sun: 0.23, moon: 0, drops: 5, size: 1.5, cling: 0.45, bend: 0.055, speed: 0.9 },
+    sunset: { sky: ["#dcd3f5", "#fbd5dc", "#ffd3b0"], blob: ["#ffbd7a", "#ff9468"], show: 0.55,
+      sun: 0.245, moon: 0, drops: 6, size: 1.7, cling: 0.6, bend: 0.075, speed: 0.8 },
+    dusk: { sky: ["#2a1540", "#5a1f4e", "#7b2a45"], blob: ["#8f2f3d", "#ad481d"], show: 0.6,
+      sun: 0.245, moon: 0, drops: 6, size: 1.8, cling: 0.6, bend: 0.08, speed: 0.7 },
+    blue: { sky: ["#111338", "#2a1c52", "#4d2350"], blob: ["#5b3a7d", "#7a2f5c"], show: 0.55,
+      sun: 0.17, moon: 0.45, drops: 8, size: 1.35, cling: 0.3, bend: 0.05, speed: 0.6 },
+    night: { sky: ["#080d1d", "#0d1733", "#13224a"], blob: ["#3f528f", "#22366e"], show: 0.5,
+      sun: 0.1, moon: 1.25, drops: 10, size: 1, cling: 0, bend: 0.022, speed: 0.5 },
+    first: { sky: ["#0d1838", "#26265c", "#54305f"], blob: ["#4f4a8c", "#803c62"], show: 0.55,
+      sun: 0.17, moon: 0.45, drops: 8, size: 1.25, cling: 0.25, bend: 0.045, speed: 0.6 },
+    dawn: { sky: ["#232450", "#54305f", "#863f56"], blob: ["#93485f", "#a94c3c"], show: 0.55,
+      sun: 0.225, moon: 0, drops: 5, size: 1.5, cling: 0.45, bend: 0.055, speed: 0.7 }
   };
 
   // The day as [height of the sun, look], for the way up and the way down.
@@ -150,7 +152,7 @@
     };
   }
 
-  // One arrangement of drops. "New shapes" makes another.
+  // One arrangement of drops.
   function scatter(seed) {
     var r = random(seed), drops = [];
     for (var i = 0; i < DROPS; i++) {
@@ -161,8 +163,8 @@
         drops.forEach(function (d) { near = Math.min(near, Math.hypot(d.x - p.x, d.y - p.y)); });
         if (near > room) { room = near; best = p; }
       }
-      best.size = 0.014 + 0.026 * r() * r();
-      best.power = 0.95 + 0.25 * r();
+      best.size = 0.045 + 0.04 * r();
+      best.power = 0.5 + 0.3 * r();
       best.near = r();      // how closely it follows the sun when gathered
       best.a = r() * 6.283; // phases and speeds of its drift
       best.b = r() * 6.283;
@@ -198,119 +200,31 @@
     return out;
   }
 
-  var PAD = 3; // grid cells kept outside each side of the page, so that outlines close out of sight
-
-  // Total influence at every grid point.
-  function sample(list, look, turn, w, h, t, cell) {
-    var cols = Math.ceil(w / cell) + 2 * PAD + 1, rows = Math.ceil(h / cell) + 2 * PAD + 1;
-    var values = new Float32Array(cols * rows);
+  // Paint one look at time t into a small picture, which the page then enlarges.
+  // That is also what keeps this light work for a phone.
+  function render(data, cols, rows, look, shape, w, h, t) {
     var unit = Math.sqrt(w * h), bend = look.bend * unit, f = 4 / unit;
-    var lift = new Float32Array(cols); // the warp of each column, the same for every ball
-    for (var c = 0; c < cols; c++) lift[c] = bend * Math.sin((c - PAD) * cell * f * 1.3 - turn + t * 0.04);
-    list.forEach(function (b) {
-      var reach = 3.2 * b.s + bend, k = 1 / (2 * b.s * b.s);
-      var i0 = Math.max(0, Math.floor((b.x - reach) / cell) + PAD), i1 = Math.min(cols - 1, Math.ceil((b.x + reach) / cell) + PAD);
-      var j0 = Math.max(0, Math.floor((b.y - reach) / cell) + PAD), j1 = Math.min(rows - 1, Math.ceil((b.y + reach) / cell) + PAD);
-      for (var j = j0; j <= j1; j++) {
-        var gy = (j - PAD) * cell, side = bend * Math.sin(gy * f + turn + t * 0.05);
-        for (var i = i0; i <= i1; i++) {
-          var gx = (i - PAD) * cell;
-          var dx = gx + side - b.x, dy = gy + lift[i] - b.y;
-          values[j * cols + i] += b.power * Math.exp(-(dx * dx + dy * dy) * k);
+    var list = balls(look, shape, w, h, t), lift = new Float32Array(cols), at = 0;
+    for (var c = 0; c < cols; c++) lift[c] = bend * Math.sin((c + 0.5) * w / cols * f * 1.3 - shape.turn + t * 0.04);
+    for (var j = 0; j < rows; j++) {
+      var y = (j + 0.5) * h / rows, k = y / h, side = bend * Math.sin(y * f + shape.turn + t * 0.05);
+      var sky = k < 0.5 ? mix(look.sky[0], look.sky[1], k * 2) : mix(look.sky[1], look.sky[2], k * 2 - 1);
+      var blob = mix(look.blob[0], look.blob[1], k);
+      for (var i = 0; i < cols; i++, at += 4) {
+        var x = (i + 0.5) * w / cols + side, total = 0;
+        for (var n = 0; n < list.length; n++) {
+          var b = list[n], dx = x - b.x, dy = y + lift[i] - b.y;
+          total += b.power * Math.exp(-(dx * dx + dy * dy) / (2 * b.s * b.s));
         }
-      }
-    });
-    return { values: values, cols: cols, rows: rows, cell: cell };
-  }
-
-  // Even out the points of an outline, since the grid leaves some of them bunched together.
-  function soften(loop, cell) {
-    var kept = [];
-    loop.forEach(function (p) {
-      var q = kept[kept.length - 1];
-      if (q && Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.55 * cell) kept[kept.length - 1] = mix(q, p, 0.5);
-      else kept.push(p);
-    });
-    var n = kept.length;
-    if (n > 4 && Math.hypot(kept[0][0] - kept[n - 1][0], kept[0][1] - kept[n - 1][1]) < 0.55 * cell) kept[0] = mix(kept[0], kept.pop(), 0.5);
-    return kept.map(function (p, i) {
-      return mix(p, mix(kept[(i + kept.length - 1) % kept.length], kept[(i + 1) % kept.length], 0.5), 0.5);
-    });
-  }
-
-  // Trace where the grid crosses a level, as an SVG path.
-  function outline(grid, level) {
-    var cols = grid.cols, rows = grid.rows, cell = grid.cell, v = Float32Array.from(grid.values);
-    // A low rim outside the page closes every outline.
-    for (var c = 0; c < cols; c++) v[c] = v[(rows - 1) * cols + c] = -9;
-    for (var r = 0; r < rows; r++) v[r * cols] = v[r * cols + cols - 1] = -9;
-    var next = new Map(), points = new Map();
-
-    function cross(a, b, id) { // where the edge from a to b meets the level
-      if (!points.has(id)) {
-        // The influence falls off like a bell curve, so its logarithm is what is close to straight.
-        var la = Math.log(Math.max(v[a], 1e-4)), lb = Math.log(Math.max(v[b], 1e-4));
-        var k = (Math.log(level) - la) / (lb - la);
-        points.set(id, [(mix(a % cols, b % cols, k) - PAD) * cell,
-          (mix((a / cols) | 0, (b / cols) | 0, k) - PAD) * cell]);
-      }
-      return id;
-    }
-
-    for (var j = 0; j < rows - 1; j++) {
-      for (var i = 0; i < cols - 1; i++) {
-        var tl = j * cols + i, tr = tl + 1, bl = tl + cols, br = bl + 1;
-        var inside = (v[tl] > level) + (v[tr] > level) + (v[bl] > level) + (v[br] > level);
-        if (inside === 0 || inside === 4) continue;
-        var ring = [tl, tr, br, bl];
-        var ids = [tl * 2, tr * 2 + 1, bl * 2, tl * 2 + 1]; // top, right, bottom, left
-        var enter = [], leave = [];
-        for (var e = 0; e < 4; e++) {
-          var a = ring[e], b = ring[(e + 1) % 4];
-          var inA = v[a] > level, inB = v[b] > level;
-          if (inA === inB) continue;
-          (inB ? enter : leave).push({ at: e, id: cross(Math.min(a, b), Math.max(a, b), ids[e]) });
-        }
-        if (enter.length === 1) {
-          next.set(leave[0].id, enter[0].id);
-        } else {
-          // Two corners in, two out: the middle decides whether they join.
-          var joined = (v[tl] + v[tr] + v[bl] + v[br]) / 4 > level;
-          leave.forEach(function (out) {
-            var own = (enter[0].at + 1) % 4 === out.at ? 0 : 1;
-            next.set(out.id, enter[joined ? 1 - own : own].id);
-          });
-        }
+        var rgb = toRgb(mix(sky, blob, look.show * (1 - Math.exp(-1.2 * total))));
+        data[at] = rgb[0]; data[at + 1] = rgb[1]; data[at + 2] = rgb[2];
+        data[at + 3] = 255;
       }
     }
-
-    var d = "";
-    while (next.size) {
-      var start = next.keys().next().value, at = start, loop = [];
-      do {
-        loop.push(points.get(at));
-        var to = next.get(at);
-        next.delete(at);
-        at = to;
-      } while (at !== start && at !== undefined);
-      loop = soften(loop, cell);
-      if (loop.length < 4) continue;
-      // Curve through the midpoints, so that the grid never shows.
-      var last = loop[loop.length - 1], p = loop[0];
-      d += "M" + ((last[0] + p[0]) / 2).toFixed(1) + " " + ((last[1] + p[1]) / 2).toFixed(1);
-      for (var n = 0; n < loop.length; n++) {
-        p = loop[n];
-        var q = loop[(n + 1) % loop.length];
-        d += "Q" + p[0].toFixed(1) + " " + p[1].toFixed(1) + " " +
-          ((p[0] + q[0]) / 2).toFixed(1) + " " + ((p[1] + q[1]) / 2).toFixed(1);
-      }
-      d += "Z";
-    }
-    return d;
   }
 
   if (typeof module !== "undefined") {
-    module.exports = { sunAt: sunAt, lookAt: lookAt, toRgb: toRgb, mix: mix };
+    module.exports = { sunAt: sunAt, lookAt: lookAt, toRgb: toRgb, mix: mix, scatter: scatter, render: render };
     return;
   }
 
@@ -318,50 +232,19 @@
 
   var doc = root.document, html = doc.documentElement;
   var canvas = doc.getElementById("sky"), pen = canvas.getContext("2d");
-  var glow = doc.createElement("canvas"), glowPen = glow.getContext("2d");
   var bar = doc.querySelector('meta[name="theme-color"]');
   var still = root.matchMedia("(prefers-reduced-motion: reduce)");
 
-  var w = 0, h = 0, scale = 1, time = 0, last = 0, frame = 0;
+  var w = 0, h = 0, picture = null, time = 0, last = 0, frame = 0;
   var look, fromLook, lookK = 1;
   var shape = scatter(Math.floor(Math.random() * 4294967296)); // a new arrangement on every visit
   var fixed = null; // a set moment instead of the present, for trying the page out
 
   function paint() {
-    if (!w || !h) return;
+    if (!picture) return;
     var now = lookK < 1 ? mix(fromLook, look, ease(lookK)) : look;
-    var cell = Math.max(5, Math.sqrt(w * h) / 150);
-    var grid = sample(balls(now, shape, w, h, time), now, shape.turn, w, h, time, cell);
-
-    pen.setTransform(scale, 0, 0, scale, 0, 0);
-    var sky = pen.createLinearGradient(0, 0, 0, h);
-    var ink = pen.createLinearGradient(0, 0, 0, h);
-    for (var n = 0; n <= 8; n++) {
-      var k = n / 8;
-      sky.addColorStop(k, css(k < 0.5 ? mix(now.sky[0], now.sky[1], k * 2) : mix(now.sky[1], now.sky[2], k * 2 - 1)));
-      ink.addColorStop(k, css(mix(now.blob[0], now.blob[1], k)));
-    }
-    pen.fillStyle = sky;
-    pen.fillRect(0, 0, w, h);
-
-    // A soft glow around each blob, drawn one pixel per grid point and enlarged.
-    if (glow.width !== grid.cols || glow.height !== grid.rows) { glow.width = grid.cols; glow.height = grid.rows; }
-    var image = glowPen.createImageData(grid.cols, grid.rows), at = 0;
-    for (var j = 0; j < grid.rows; j++) {
-      var rgb = toRgb(mix(now.blob[0], now.blob[1], Math.max(0, Math.min(1, (j - PAD) * cell / h))));
-      for (var i = 0; i < grid.cols; i++, at++) {
-        var a = Math.min(1, Math.max(0, (grid.values[at] - 0.08) / 0.42));
-        image.data[at * 4] = rgb[0]; image.data[at * 4 + 1] = rgb[1]; image.data[at * 4 + 2] = rgb[2];
-        image.data[at * 4 + 3] = 255 * now.glow * a * Math.sqrt(a);
-      }
-    }
-    glowPen.putImageData(image, 0, 0);
-    pen.imageSmoothingEnabled = true;
-    pen.imageSmoothingQuality = "high";
-    pen.drawImage(glow, -(PAD + 0.5) * cell, -(PAD + 0.5) * cell, grid.cols * cell, grid.rows * cell);
-
-    pen.fillStyle = ink;
-    pen.fill(new root.Path2D(outline(grid, 0.5)));
+    render(picture.data, picture.width, picture.height, now, shape, w, h, time);
+    pen.putImageData(picture, 0, 0);
   }
 
   // Read the time, then move to the look that belongs to it.
@@ -382,10 +265,10 @@
   function tick(now) {
     frame = root.requestAnimationFrame(tick);
     var gap = now - last;
-    if (gap < 30) return; // about 30 frames a second is plenty for this
+    if (gap < 45) return; // about 20 frames a second is plenty for this
     last = now;
     var dt = Math.min(gap, 100) / 1000;
-    time += dt * look.speed;
+    time += dt * look.speed * 0.7;
     lookK = Math.min(1, lookK + dt / 1.2);
     paint();
   }
@@ -403,8 +286,10 @@
 
   function measure() {
     w = canvas.clientWidth; h = canvas.clientHeight;
-    scale = Math.min(2, root.devicePixelRatio || 1);
-    canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
+    if (!w || !h) return;
+    var cell = Math.sqrt(w * h) / 64;
+    canvas.width = Math.ceil(w / cell); canvas.height = Math.ceil(h / cell);
+    picture = pen.createImageData(canvas.width, canvas.height);
     if (look) paint();
   }
 
